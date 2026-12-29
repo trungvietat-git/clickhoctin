@@ -5,7 +5,7 @@
 window.LHS_CONFIG = {
   schoolName: 'Trường THCS An Thạnh',
   location: 'Phường Hồng Ngự, Đồng Tháp',
-  defaultGasUrl: '', // Dán URL Web App Apps Script (.../exec) để cố định cho 40 máy
+  defaultGasUrl: 'https://script.google.com/macros/s/AKfycbzSvhPeHAbjw8WssNEAv6RB4Ezf6dV3M1SWTkx89ZolGBKk7uc52dM2K3UjK68RJzoV/exec', // Dán URL Web App Apps Script (.../exec) để cố định cho 40 máy
   defaultPin: '1234',
   portalStorageKey: 'lhs_portal_6_12_config_v1',
   lab: {
