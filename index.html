@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cổng Lớp học số Tin học 6–12 – Trường THCS An Thạnh</title>
+  <style>
+    :root { --bg:#f1f5f9; --surface:#fff; --surface-2:#f8fafc; --surface-3:#e2e8f0; --text:#0f172a; --text-muted:#475569; --text-soft:#64748b; --border:#e2e8f0; --primary:#1e40af; --primary-soft:#dbeafe; --ok:#059669; --ok-soft:#d1fae5; --warn:#d97706; --warn-soft:#fef3c7; --err:#dc2626; --err-soft:#fee2e2; --sky:#0284c7; --sky-soft:#e0f2fe; --shadow:0 4px 20px rgba(15,23,42,0.06); }
+    [data-theme="dark"] { --bg:#0b1120; --surface:#1e293b; --surface-2:#162032; --surface-3:#334155; --text:#f1f5f9; --text-muted:#cbd5e1; --text-soft:#94a3b8; --border:#334155; --primary-soft:rgba(59,130,246,0.22); --ok-soft:rgba(5,150,105,0.22); --warn-soft:rgba(217,119,6,0.22); --err-soft:rgba(220,38,38,0.22); --sky-soft:rgba(2,132,199,0.22); }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;font-size:14.5px}
+    button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+    button{cursor:pointer;border:none;background:none} a{text-decoration:none;color:inherit}
+    code{font-family:Consolas,monospace;background:var(--primary-soft);color:var(--primary);padding:1px 6px;border-radius:5px;font-size:0.9em}
+    [data-theme="dark"] code{color:#93c5fd}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ea580c,#2563eb 52%,#0d9488);color:#fff;display:grid;place-items:center;font-weight:900}
+    .pill-st{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--border)}
+    .pill-st.ok{background:var(--ok-soft);color:var(--ok)} .pill-st.warn{background:var(--warn-soft);color:var(--warn)}
+    .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;justify-content:center}
+    .icon-btn.on{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+    .profile-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;font-weight:650}
+    .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ea580c,#0d9488);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+    .wrap{max-width:1360px;margin:0 auto;padding:20px 18px 44px}
+    .nav-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;background:var(--surface);padding:7px;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow)}
+    .nav-tab{padding:9px 15px;border-radius:10px;font-size:13.5px;font-weight:650;color:var(--text-muted)}
+    .nav-tab.active{background:var(--primary);color:#fff}
+    .view{display:none} .view.active{display:block}
+    .hero{background:linear-gradient(125deg,#0f172a 0%,#1e40af 45%,#7c3aed 76%,#0d9488 100%);color:#fff;border-radius:22px;padding:24px 28px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+    .hero h1{font-size:26px;font-weight:800;margin:6px 0}
+    .hero-kpis{display:flex;gap:10px;flex-wrap:wrap}
+    .hk{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.24);border-radius:14px;padding:10px 14px;text-align:center;min-width:92px}
+    .hk strong{display:block;font-size:21px;font-weight:800} .hk small{font-size:11px;opacity:.9}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+    .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .grid{display:grid;gap:14px} .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))} .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))} .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .g-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .g-head{padding:16px 18px;color:#fff} .g-head h2{font-size:20px;font-weight:800}
+    .g-body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+    .bar{width:100%;height:7px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:5px} .bar>i{display:block;height:100%;border-radius:99px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:13.5px;font-weight:650}
+    .btn-primary{background:var(--primary);color:#fff} .btn-ok{background:var(--ok);color:#fff} .btn-warn{background:var(--warn);color:#fff} .btn-soft{background:var(--primary-soft);color:var(--primary)} .btn-outline{background:var(--surface);border:1px solid var(--border)} .btn-sm{padding:6px 11px;font-size:12.5px;border-radius:8px} .btn-xs{padding:4px 8px;font-size:11.5px;border-radius:6px}
+    .badge{display:inline-flex;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+    .b-ok{background:var(--ok-soft);color:var(--ok)} .b-warn{background:var(--warn-soft);color:var(--warn)} .b-err{background:var(--err-soft);color:var(--err)} .b-sky{background:var(--sky-soft);color:var(--sky)} .b-blue{background:var(--primary-soft);color:var(--primary)}
+    .input,.select,.textarea{padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);outline:none}
+    .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px} .field label{font-size:12.5px;font-weight:650;color:var(--text-muted)}
+    .podium{background:#1e293b;color:#fff;text-align:center;padding:9px;border-radius:10px;font-weight:750;margin-bottom:12px}
+    .lab-wrap{overflow-x:auto} .lab-grid{display:grid;grid-template-columns:1fr 32px 1fr 1fr 32px 1fr;gap:8px;min-width:680px}
+    .lab-h{text-align:center;font-size:12px;font-weight:800;padding:6px;background:var(--surface-2);border-radius:8px;border:1px dashed var(--border)}
+    .aisle{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-soft);letter-spacing:.14em;background:var(--surface-2);border-radius:8px}
+    .seat{background:var(--surface-2);border:2px solid var(--border);border-radius:10px;padding:7px 9px;text-align:left;min-height:52px}
+    .seat.mine{border-color:#2563eb;background:var(--primary-soft)} .seat.hi{border-color:var(--ok);background:var(--ok-soft)} .seat.mid{border-color:var(--warn);background:var(--warn-soft)} .seat.lo{border-color:var(--err);background:var(--err-soft)} .seat.act{border-color:var(--sky);background:var(--sky-soft)}
+    .seat-t{display:flex;justify-content:space-between;font-size:12px;font-weight:800} .seat-s{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tbl-wrap{overflow-x:auto;max-height:420px;border:1px solid var(--border);border-radius:10px}
+    table{width:100%;border-collapse:collapse;font-size:13px} th,td{border:1px solid var(--border);padding:7px 10px;text-align:left} th{background:var(--surface-2);position:sticky;top:0}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px} .modal-bg.show{display:flex}
+    .modal-box{background:var(--surface);border-radius:18px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px}
+    .toast-w{position:fixed;bottom:20px;right:20px;z-index:120;display:flex;flex-direction:column;gap:8px}
+    .toast{background:#0f172a;color:#fff;padding:10px 15px;border-radius:10px;font-weight:650;font-size:13px} .toast.ok{background:var(--ok)} .toast.err{background:var(--err)} .toast.warn{background:var(--warn)}
+    @media(max-width:980px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:680px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">6–12</div>
+      <div><strong id="hdrSchool">Cổng Lớp Học Số Tin Học 6–12</strong><span id="hdrSub" style="display:block;font-size:11.5px;color:var(--text-soft)">Trường THCS An Thạnh • Phường Hồng Ngự, Đồng Tháp</span></div>
+    </div>
+    <span class="pill-st warn" id="gasPill"><span id="gasTxt">Chưa nối Sheets</span></span>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Sáng/Tối">🌓</button>
+    <button class="icon-btn" id="teacherBtn" onclick="openTeacherModal()" title="Chế độ Giáo viên">🔒</button>
+    <button class="profile-pill" onclick="openProfileModal()"><span class="av" id="topAv">HS</span><span id="topLbl">Chọn máy / Tên</span></button>
+  </header>
+  <main class="wrap">
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-t="home" onclick="goTab('home')">🏠 Cổng 7 khối (6–12)</button>
+      <button class="nav-tab" data-t="lab" onclick="goTab('lab')">🖥 Sơ đồ 40 máy</button>
+      <button class="nav-tab" data-t="teacher" onclick="goTab('teacher')">👩‍🏫 Quản lí GV &amp; Phiếu HT</button>
+      <button class="nav-tab" data-t="guide" onclick="goTab('guide')">📘 Hướng dẫn 8 sheet</button>
+    </nav>
+    <section class="view active" id="view-home"></section>
+    <section class="view" id="view-lab"></section>
+    <section class="view" id="view-teacher"></section>
+    <section class="view" id="view-guide"></section>
+  </main>
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal-box"><div class="card-head"><strong id="mTitle">Thông báo</strong><button class="icon-btn" onclick="closeModal()">✕</button></div><div id="mBody"></div></div></div>
+  <div class="toast-w" id="toastW"></div>
+  <script src="config.js"></script>
+  <script src="media_map.js"></script>
+  <script src="Code_gs.js"></script>
+  <script>
+    const CFG_BASE = window.LHS_CONFIG || { schoolName: 'Trường THCS An Thạnh', location: 'Phường Hồng Ngự, Đồng Tháp', defaultGasUrl: '', defaultPin: '1234', portalStorageKey: 'lhs_portal_6_12_config_v1', grades: [] };
+    const PORTAL_KEY = CFG_BASE.portalStorageKey || 'lhs_portal_6_12_config_v1';
+    let PORTAL = loadPortal();
+    let CUR_TAB = 'home', LEVEL_FILTER = 'all', TEACHER_ON = false, DASH = null, LAB_G = 'all', LAB_C = 'all', T_G = 'all', T_C = 'all', T_Q = '', T_VIEW = 'students', OFFLINE_MERGED = [];
+
+    function loadPortal() {
+      const def = { theme: 'light', gasUrl: CFG_BASE.defaultGasUrl || '', pin: CFG_BASE.defaultPin || '1234', lastSync: '', student: { name: '', cls: '', machine: '', school: CFG_BASE.schoolName } };
+      let out = def;
+      try { const r = localStorage.getItem(PORTAL_KEY); if (r) { const p = JSON.parse(r); out = Object.assign({}, def, p, { student: Object.assign({}, def.student, p.student || {}) }); } } catch (e) {}
+      try {
+        const sp = new URLSearchParams(location.search);
+        const g = sp.get('gas') || '';
+        if (g.startsWith('https://script.google.com/')) { out.gasUrl = g.trim(); localStorage.setItem(PORTAL_KEY, JSON.stringify(out)); }
+      } catch (e) {}
+      return out;
+    }
+    function savePortal() { try { localStorage.setItem(PORTAL_KEY, JSON.stringify(PORTAL)); } catch (e) {} updateHdr(); }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function normM(m) { const s = String(m||'').trim(); if(!s) return ''; const n = parseInt(s,10); return (!isNaN(n)&&n>=1&&n<=99)?(n<10?'0':'')+n:s; }
+    function toast(msg, tp) { const w = document.getElementById('toastW'); const d = document.createElement('div'); d.className='toast '+(tp||''); d.textContent=msg; w.appendChild(d); setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),250)},3000); }
+    function openModal(t, h) { document.getElementById('mTitle').textContent=t; document.getElementById('mBody').innerHTML=h; document.getElementById('modalBg').classList.add('show'); }
+    function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+    function toggleTheme() { PORTAL.theme = PORTAL.theme==='dark'?'light':'dark'; applyTheme(); savePortal(); }
+    function applyTheme() { document.documentElement.setAttribute('data-theme', PORTAL.theme||'light'); }
+    function dl(blob, fn) { const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},250); }
+    function copyStr(s, lbl) { if (navigator.clipboard) navigator.clipboard.writeText(s).then(()=>toast('Đã sao chép '+lbl+'!','ok')); }
+
+    function getStu() {
+      if (PORTAL.student && (PORTAL.student.name || PORTAL.student.machine)) return PORTAL.student;
+      for (const g of CFG_BASE.grades) {
+        try { const st = JSON.parse(localStorage.getItem(g.storageKey)||'null'); if (st && st.profile && (st.profile.machine || (st.profile.name && !st.profile.name.startsWith('Học sinh')))) return st.profile; } catch (e) {}
+      }
+      return { name: '', cls: '', machine: '', school: CFG_BASE.schoolName };
+    }
+    function updateHdr() {
+      const p = document.getElementById('gasPill'), t = document.getElementById('gasTxt');
+      if (PORTAL.gasUrl) { p.className='pill-st ok'; t.textContent='Đã nối Sheets'; } else { p.className='pill-st warn'; t.textContent='Chưa nối Sheets'; }
+      const s = getStu();
+      document.getElementById('topLbl').textContent = (s.name||s.machine) ? ((s.name||'HS')+(s.cls?' • '+s.cls:'')+(s.machine?' • M'+s.machine:'')) : 'Chọn máy / Tên';
+      const parts = (s.name||'HS').trim().split(/\s+/);
+      document.getElementById('topAv').textContent = parts.length>=2 ? (parts[0][0]+parts[parts.length-1][0]).toUpperCase() : parts[0].slice(0,2).toUpperCase();
+      document.getElementById('teacherBtn').classList.toggle('on', TEACHER_ON);
+    }
+    function goTab(tab) {
+      CUR_TAB = tab;
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById('view-'+tab).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===tab));
+      if (tab==='home') renderHome(); else if (tab==='lab') renderLab(); else if (tab==='teacher') renderTeacher(); else renderGuide();
+    }
+
+    function openProfileModal(prefM) {
+      const s = getStu(); const m = prefM != null ? normM(prefM) : (s.machine||'');
+      openModal('Hồ sơ học sinh (Đồng bộ 7 khối 6–12)', `
+        <div class="field"><label>Họ và tên</label><input class="input" id="pfN" value="${esc(s.name)}" placeholder="VD: Nguyễn Văn An"></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Lớp (VD: 6A1, 8A2, 10A1)</label><input class="input" id="pfC" value="${esc(s.cls)}"></div>
+          <div class="field"><label>Số máy (01–40)</label><input class="input" id="pfM" value="${esc(m)}"></div>
+        </div>
+        <div class="field"><label>Trường</label><input class="input" id="pfS" value="${esc(s.school||CFG_BASE.schoolName)}"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn btn-outline" onclick="closeModal()">Huỷ</button><button class="btn btn-primary" onclick="saveProfile()">Lưu hồ sơ</button></div>
+      `);
+    }
+    function saveProfile() {
+      const name = document.getElementById('pfN').value.trim();
+      const cls = document.getElementById('pfC').value.trim().toUpperCase();
+      const machine = normM(document.getElementById('pfM').value);
+      const school = document.getElementById('pfS').value.trim() || CFG_BASE.schoolName;
+      if (!name) { toast('Hãy nhập họ và tên!', 'warn'); return; }
+      PORTAL.student = { name, cls, machine, school }; savePortal();
+      CFG_BASE.grades.forEach(g => {
+        try {
+          const st = JSON.parse(localStorage.getItem(g.storageKey)||'null') || { profile:{}, exp:0, streak:1, completedLessons:[], examHistory:[], errorBook:[], simDone:[], flashMastered:[] };
+          st.profile = Object.assign({}, st.profile||{}, { name, machine, school });
+          if (cls && cls.startsWith(g.grade)) st.profile.cls = cls;
+          localStorage.setItem(g.storageKey, JSON.stringify(st));
+        } catch (e) {}
+      });
+      closeModal(); toast('Đã cập nhật hồ sơ cho các khối phù hợp!', 'ok');
+      if (CUR_TAB==='home') renderHome(); if (CUR_TAB==='lab') renderLab();
+    }
+    function openTeacherModal() {
+      if (TEACHER_ON) {
+        openModal('Chế độ Giáo viên', `<p style="margin-bottom:12px">Đang mở quyền xem 40 máy trực tuyến, bảng điểm Google Sheets, đăng phiếu học tập và gộp JSON.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-outline" onclick="TEACHER_ON=false;updateHdr();closeModal();goTab('home')">Khoá lại</button><button class="btn btn-primary" onclick="closeModal();goTab('teacher')">Mở quản lí</button></div>`);
+      } else {
+        openModal('Mở khoá Giáo viên', `<div class="field"><label>Mã PIN (mặc định: <code>${esc(PORTAL.pin)}</code>)</label><input type="password" class="input" id="pinIn" onkeydown="if(event.key==='Enter')chkPin()"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-outline" onclick="closeModal()">Huỷ</button><button class="btn btn-primary" onclick="chkPin()">Mở khoá</button></div>`);
+        setTimeout(()=>document.getElementById('pinIn')?.focus(),60);
+      }
+    }
+    function chkPin() {
+      if ((document.getElementById('pinIn').value||'').trim() === PORTAL.pin) { TEACHER_ON=true; updateHdr(); closeModal(); toast('Đã mở Chế độ Giáo viên!','ok'); goTab('teacher'); if(PORTAL.gasUrl) fetchDash(true); }
+      else toast('Sai mã PIN!','err');
+    }
+
+    function readGrade(g) {
+      try {
+        const st = JSON.parse(localStorage.getItem(g.storageKey)||'null');
+        if (!st) return { exists:false, done:0, exams:0, avg:null, exp:0, errTodo:0, st:null };
+        const done = (st.completedLessons||[]).length, ex = st.examHistory||[];
+        const avg = ex.length ? Math.round(ex.reduce((a,x)=>a+(+x.score||0),0)/ex.length*10)/10 : null;
+        const errTodo = (st.errorBook||[]).filter(e=>e&&e.status==='todo').length;
+        return { exists:true, done, exams:ex.length, avg, exp:+st.exp||0, errTodo, st };
+      } catch (e) { return { exists:false, done:0, exams:0, avg:null, exp:0, errTodo:0, st:null }; }
+    }
+
+    async function syncGrades(onlyGrade) {
+      if (!PORTAL.gasUrl) { toast('Chưa gắn URL Google Apps Script!','warn'); return; }
+      const stu = getStu(); if (!stu.name) { openProfileModal(); toast('Hãy nhập Họ tên trước khi đồng bộ!','warn'); return; }
+      const grades = CFG_BASE.grades.filter(g => {
+        if (onlyGrade) return g.grade === onlyGrade;
+        const r = readGrade(g); if (!r.exists) return false;
+        return r.done>0 || r.exams>0 || r.exp>0 || r.errTodo>0 || (stu.cls && stu.cls.startsWith(g.grade));
+      }).map(g => {
+        const r = readGrade(g), st = r.st || {};
+        const p = Object.assign({}, st.profile||{}, { name:stu.name, machine:stu.machine, school:stu.school||CFG_BASE.schoolName });
+        if (stu.cls && stu.cls.startsWith(g.grade)) p.cls = stu.cls;
+        return { grade:g.grade, totalLessons:g.lessons, profile:p, exp:r.exp, streak:st.streak||1, completedCount:r.done, simCount:(st.simDone||[]).length, flashCount:(st.flashMastered||[]).length, examHistory:st.examHistory||[], errorBook:st.errorBook||[] };
+      });
+      if (!grades.length) { toast('Chưa có tiến độ nào trên máy để gửi!','warn'); return; }
+      try {
+        const res = await fetch(PORTAL.gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'sync', grades }) });
+        const d = await res.json();
+        if (d.ok) { PORTAL.lastSync = d.syncedAt || new Date().toLocaleString('vi-VN'); savePortal(); toast(d.message||'Đồng bộ thành công!','ok'); if(CUR_TAB==='home')renderHome(); }
+        else toast(d.error||'Lỗi đồng bộ','err');
+      } catch (e) { toast('Lỗi kết nối Google Sheets!','err'); }
+    }
+
+    async function fetchDash(silent) {
+      if (!PORTAL.gasUrl || !TEACHER_ON) return;
+      try {
+        const sep = PORTAL.gasUrl.includes('?')?'&':'?';
+        const res = await fetch(PORTAL.gasUrl + sep + 'action=dashboard&pin=' + encodeURIComponent(PORTAL.pin));
+        const d = await res.json();
+        if (d.ok) { DASH = d; if(!silent) toast('Đã tải '+d.totalStudents+' hồ sơ!','ok'); if(CUR_TAB==='teacher')renderTeacher(); if(CUR_TAB==='lab')renderLab(); }
+      } catch (e) { if(!silent) toast('Không tải được bảng điểm!','err'); }
+    }
+
+    function renderHome() {
+      const stu = getStu();
+      const list = CFG_BASE.grades.filter(g => LEVEL_FILTER==='all' || g.level===LEVEL_FILTER);
+      const totL = CFG_BASE.grades.reduce((a,g)=>a+g.lessons,0);
+      const myDone = CFG_BASE.grades.reduce((a,g)=>a+readGrade(g).done,0);
+      const myEx = CFG_BASE.grades.reduce((a,g)=>a+readGrade(g).exams,0);
+      document.getElementById('view-home').innerHTML = `
+        <div class="hero">
+          <div>
+            <span class="badge b-sky">Kết nối tri thức với cuộc sống • 7 khối 6–12</span>
+            <h1>Cổng Lớp học số Tin học 6–12</h1>
+            <p>Đồng bộ 7 khối trên cùng tên miền, kết nối <strong>phieu-hoc-tap.html</strong> giao link cá nhân/nhóm, <strong>media_map.js</strong> tách lớp ảnh/video và <strong>Code.gs (8 trang tính)</strong>.</p>
+          </div>
+          <div class="hero-kpis">
+            <div class="hk"><strong>7</strong><small>Khối lớp</small></div>
+            <div class="hk"><strong>${totL}</strong><small>Bài học</small></div>
+            <div class="hk"><strong>${myDone}</strong><small>Đã học</small></div>
+            <div class="hk"><strong>${myEx}</strong><small>Bài KT</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><strong>👤 ${stu.name?esc(stu.name):'Chưa chọn học sinh'}</strong> ${stu.cls?'<span class="badge b-blue">'+esc(stu.cls)+'</span>':''} ${stu.machine?'<span class="badge b-ok">Máy '+esc(stu.machine)+'</span>':''} ${PORTAL.lastSync?'<span class="card-sub">• Đồng bộ: '+esc(PORTAL.lastSync)+'</span>':''}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-xs ${LEVEL_FILTER==='all'?'btn-primary':'btn-outline'}" onclick="LEVEL_FILTER='all';renderHome()">Tất cả (7)</button>
+              <button class="btn btn-xs ${LEVEL_FILTER==='thcs'?'btn-primary':'btn-outline'}" onclick="LEVEL_FILTER='thcs';renderHome()">THCS (6–9)</button>
+              <button class="btn btn-xs ${LEVEL_FILTER==='thpt'?'btn-primary':'btn-outline'}" onclick="LEVEL_FILTER='thpt';renderHome()">THPT (10–12)</button>
+              <a class="btn btn-soft btn-xs" href="phieu-hoc-tap.html">📄 Mở Phiếu học tập</a>
+              <button class="btn btn-ok btn-xs" onclick="syncGrades()">☁ Đồng bộ Sheets</button>
+            </div>
+          </div>
+          <div class="grid grid-3">${list.map(g=>{const r=readGrade(g);const pct=Math.round(r.done/g.lessons*100);return `<div class="g-card"><div class="g-head" style="background:${g.gradient}"><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">${esc(g.badge)}</span><h2>${esc(g.title)}</h2></div><div class="g-body"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>Tiến độ: <strong>${r.done}/${g.lessons}</strong></span><span>${r.exams} KT${r.avg!==null?' • ĐTB '+r.avg:''}</span></div><div class="bar"><i style="width:${pct}%;background:${g.color}"></i></div><div style="display:flex;gap:6px;margin-top:auto"><a class="btn btn-primary btn-sm" style="flex:1;background:${g.color}" href="${esc(g.file)}">▶ Vào học</a><a class="btn btn-outline btn-sm" href="phieu-hoc-tap.html?grade=${g.grade}">📄 Phiếu</a>${r.exists?`<button class="btn btn-outline btn-sm" onclick="syncGrades('${g.grade}')">☁</button>`:''}</div></div></div>`;}).join('')}</div>
+        </div>`;
+    }
+
+    function seatHtml(n) {
+      const m = (n<10?'0':'')+n; const mine = normM(getStu().machine)===m;
+      let cls='seat', sub='Bấm chọn', tag='';
+      if (TEACHER_ON && DASH) {
+        const rec = (DASH.students||[]).slice().reverse().find(s=>normM(s.SoMay)===m && (LAB_G==='all'||String(s.Khoi)===LAB_G));
+        if (rec) { const sc = rec.DiemGanNhat!==''?+rec.DiemGanNhat:null; cls+=' '+(sc!==null?(sc>=8?'hi':sc>=5?'mid':'lo'):'act'); sub=(rec.HoTen||'')+(rec.Lop?' ('+rec.Lop+')':''); tag=sc!==null?`<span class="badge b-ok">${sc.toFixed(1)}đ</span>`:`<span class="badge b-sky">K${esc(rec.Khoi)}</span>`; }
+      } else if (mine) { cls+=' mine'; sub=getStu().name||'Máy của em'; tag='<span class="badge b-blue">Em</span>'; }
+      return `<button class="${cls}" onclick="onSeat('${m}')"><div class="seat-t"><span>M${m}</span>${tag}</div><div class="seat-s">${esc(sub)}</div></button>`;
+    }
+    function onSeat(m) {
+      if (TEACHER_ON && DASH) {
+        const rec = (DASH.students||[]).slice().reverse().find(s=>normM(s.SoMay)===m);
+        openModal('Máy '+m, rec ? `<p><strong>${esc(rec.HoTen)}</strong> (${esc(rec.Lop)} • Tin ${esc(rec.Khoi)})</p><p>Bài: ${rec.SoBaiHoanThanh}/${rec.TongSoBai} • ĐTB: ${rec.DiemTB||'—'} • Gần nhất: ${rec.DiemGanNhat||'—'}</p>` : '<p>Chưa có dữ liệu nộp trên Sheets.</p>');
+      } else openProfileModal(m);
+    }
+    function renderLab() {
+      let rows=''; for(let i=0;i<10;i++){ rows+=seatHtml(1+i); if(i===0)rows+=`<div class="aisle" style="grid-column:2;grid-row:2/span 10">LỐI ĐI</div>`; rows+=seatHtml(11+i); rows+=seatHtml(21+i); if(i===0)rows+=`<div class="aisle" style="grid-column:5;grid-row:2/span 10">LỐI ĐI</div>`; rows+=seatHtml(31+i); }
+      document.getElementById('view-lab').innerHTML = `<div class="card"><div class="card-head"><strong>🖥 Sơ đồ 40 máy phòng thực hành</strong>${TEACHER_ON?`<div style="display:flex;gap:8px"><select class="select" onchange="LAB_G=this.value;renderLab()"><option value="all">Tất cả khối</option>${['6','7','8','9','10','11','12'].map(x=>`<option ${LAB_G===x?'selected':''}>${x}</option>`).join('')}</select><button class="btn btn-primary btn-sm" onclick="fetchDash(false)">🔄 Tải</button></div>`:''}</div><div class="podium">📺 BỤC GIẢNG</div><div class="lab-wrap"><div class="lab-grid"><div class="lab-h">Dãy 1 (01–10)</div><div></div><div class="lab-h">Dãy 2 (11–20)</div><div class="lab-h">Dãy 3 (21–30)</div><div></div><div class="lab-h">Dãy 4 (31–40)</div>${rows}</div></div></div>`;
+    }
+
+    function renderTeacher() {
+      const h = document.getElementById('view-teacher');
+      if (!TEACHER_ON) { h.innerHTML=`<div class="card" style="text-align:center;padding:30px"><h3>🔒 Khu vực Giáo viên</h3><button class="btn btn-primary" style="margin-top:10px" onclick="openTeacherModal()">Mở khoá (PIN: ${esc(PORTAL.pin)})</button></div>`; return; }
+      const url = PORTAL.gasUrl || '';
+      const autoLink = url ? (location.origin+location.pathname+'?gas='+encodeURIComponent(url)) : '';
+      const stu = (DASH&&DASH.students||[]).filter(s=>(T_G==='all'||String(s.Khoi)===T_G)&&(!T_Q||JSON.stringify(s).toLowerCase().includes(T_Q.toLowerCase())));
+      h.innerHTML = `
+        <div class="card">
+          <div class="card-head"><strong>⚙ Cấu hình Google Sheets (8 trang tính)</strong><div style="display:flex;gap:8px"><button class="btn btn-soft btn-sm" onclick="copyStr(CODE_GS_TEXT,'Code.gs')">📋 Copy Code.gs</button><button class="btn btn-outline btn-sm" onclick="dl(new Blob([CODE_GS_TEXT],{type:'text/plain;charset=utf-8'}),'Code.gs')">⬇ Tải Code.gs</button></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input" id="gasIn" style="flex:1;min-width:240px" value="${esc(url)}" placeholder="https://script.google.com/macros/s/.../exec"><button class="btn btn-primary btn-sm" onclick="PORTAL.gasUrl=document.getElementById('gasIn').value.trim();savePortal();toast('Đã lưu URL!','ok');renderTeacher()">Lưu</button><button class="btn btn-ok btn-sm" onclick="fetchDash(false)">🔄 Tải điểm</button><a class="btn btn-soft btn-sm" href="phieu-hoc-tap.html#teacher">📄 Quản lí Phiếu HT</a></div>
+          ${autoLink?`<div style="margin-top:10px;font-size:12.5px">Link tự cấu hình 40 máy: <code>${esc(autoLink)}</code> <button class="btn btn-xs btn-ok" onclick="copyStr('${esc(autoLink)}','link')">Copy</button></div>`:''}
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>📊 Tổng hợp học sinh (${stu.length})</strong><div style="display:flex;gap:8px"><select class="select" onchange="T_G=this.value;renderTeacher()"><option value="all">Mọi khối</option>${['6','7','8','9','10','11','12'].map(x=>`<option ${T_G===x?'selected':''}>${x}</option>`).join('')}</select><input class="input" placeholder="Tìm tên/máy..." value="${esc(T_Q)}" oninput="T_Q=this.value;renderTeacher()"><label class="btn btn-outline btn-sm">📥 Gộp JSON<input type="file" accept=".json" multiple hidden onchange="mergeJson(this.files)"></label></div></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Khối</th><th>Lớp</th><th>Máy</th><th>Họ tên</th><th>Bài</th><th>KT</th><th>ĐTB</th><th>Lỗi</th><th>EXP</th></tr></thead><tbody>${stu.map(s=>`<tr><td>${esc(s.Khoi)}</td><td>${esc(s.Lop)}</td><td>${esc(s.SoMay)}</td><td><strong>${esc(s.HoTen)}</strong></td><td>${esc(s.SoBaiHoanThanh)}/${esc(s.TongSoBai)}</td><td>${esc(s.SoBaiKiemTra)}</td><td><strong>${esc(s.DiemTB)}</strong></td><td>${esc(s.SoLoiTon)}</td><td>${esc(s.EXP)}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center">Chưa có dữ liệu.</td></tr>'}</tbody></table></div>
+        </div>`;
+    }
+    function mergeJson(files) {
+      const arr = Array.from(files||[]); if(!arr.length) return; OFFLINE_MERGED=[]; let n=0;
+      arr.forEach(f=>{const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result); OFFLINE_MERGED.push(d); if(DASH){DASH.students.push({Khoi:(d.profile&&d.profile.cls||'').replace(/\D.*/,'')||'',Lop:(d.profile&&d.profile.cls)||'',SoMay:(d.profile&&d.profile.machine)||'',HoTen:(d.profile&&d.profile.name)||f.name,SoBaiHoanThanh:(d.completedLessons||[]).length,TongSoBai:'—',SoBaiKiemTra:(d.examHistory||[]).length,DiemTB:'',SoLoiTon:(d.errorBook||[]).length,EXP:d.exp||0});}}catch(e){} if(++n===arr.length){toast('Đã gộp '+n+' file JSON!','ok');renderTeacher();}}; r.readAsText(f);});
+    }
+    function renderGuide() {
+      document.getElementById('view-guide').innerHTML = `<div class="card"><h3 style="margin-bottom:8px">📘 8 trang tính trong Code.gs</h3><p class="card-sub">1. <code>Dashboard_Truong</code> • 2. <code>TongHop_HocSinh</code> • 3. <code>LichSu_KiemTra</code> • 4. <code>SoTay_LoiSai</code> • 5. <code>NhatKy_DongBo</code> • 6. <code>Media_BaiHoc</code> • 7. <code>Kho_PhieuHocTap</code> • 8. <code>KetQua_PhieuHocTap</code>.</p><p style="margin-top:8px">Sau khi chạy <code>setupSheets()</code> và Deploy Web App (Anyone), dán URL <code>/exec</code> vào <code>config.js</code> hoặc tab Quản lí GV.</p></div>`;
+    }
+
+    applyTheme(); updateHdr(); renderHome();
+  </script>
+</body>
+</html>

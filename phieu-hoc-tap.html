@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phiếu học tập tương tác – Tin học 6–12</title>
+  <style>
+    :root{--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;--border:#e2e8f0;--text:#0f172a;--muted:#475569;--primary:#0d9488;--primary-soft:#ccfbf1;--ok:#059669;--ok-soft:#d1fae5;--warn:#d97706;--warn-soft:#fef3c7;--err:#dc2626;--err-soft:#fee2e2;--shadow:0 4px 20px rgba(15,23,42,.06)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;font-size:14.5px}
+    button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit} button{cursor:pointer;border:none;background:none} a{text-decoration:none;color:inherit}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+    .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:10px;font-weight:650;font-size:13.5px}
+    .btn-primary{background:var(--primary);color:#fff} .btn-ok{background:var(--ok);color:#fff} .btn-soft{background:var(--primary-soft);color:var(--primary)} .btn-outline{background:var(--surface);border:1px solid var(--border)} .btn-sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+    .input,.select,.textarea{padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);width:100%;outline:none}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .blk{border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--surface-2)}
+    .opt{display:flex;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-top:7px;cursor:pointer;text-align:left;width:100%}
+    .opt.sel{border-color:var(--primary);background:var(--primary-soft);font-weight:650}
+    .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px} table{width:100%;border-collapse:collapse;font-size:13px} th,td{border:1px solid var(--border);padding:7px 9px} th{background:var(--surface-2)}
+    .toast-w{position:fixed;bottom:20px;right:20px;z-index:120;display:flex;flex-direction:column;gap:8px} .toast{background:#0f172a;color:#fff;padding:10px 15px;border-radius:10px;font-weight:650} .toast.ok{background:var(--ok)} .toast.err{background:var(--err)} .toast.warn{background:var(--warn)}
+    @media(max-width:720px){.grid-3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn btn-outline btn-sm" href="index.html">← Cổng chung</a>
+    <strong style="margin-right:auto">📄 Phiếu học tập tương tác</strong>
+    <button class="btn btn-soft btn-sm" onclick="mode='teacher';render()">🔒 Giáo viên</button>
+    <button class="btn btn-outline btn-sm" onclick="mode='student';render()">🎓 Học sinh</button>
+  </header>
+  <main class="wrap" id="app"></main>
+  <div class="toast-w" id="toastW"></div>
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.LHS_CONFIG || { defaultGasUrl: '', defaultPin: '1234', portalStorageKey: 'lhs_portal_6_12_config_v1', schoolName: 'Trường THCS An Thạnh' };
+    let PORTAL = { gasUrl: CFG.defaultGasUrl || '', pin: CFG.defaultPin || '1234', student: { name:'', cls:'', machine:'' } };
+    try { const p = JSON.parse(localStorage.getItem(CFG.portalStorageKey)||'null'); if (p) PORTAL = Object.assign(PORTAL, p); } catch (e) {}
+
+    const SAMPLE_WS = {
+      id: 'PHT_Mau_01', title: 'Phiếu học tập mẫu – Ôn tập & Thảo luận nhóm', grade: '8', lesson: 'Bài 5', mode: 'group_or_individual', durationMin: 15, totalPoints: 10,
+      intro: 'Nhập đúng Lớp, Nhóm, Họ tên rồi hoàn thành các nhiệm vụ trước khi bấm Nộp bài.',
+      blocks: [
+        { id:'b1', type:'mcq', points:2, prompt:'Phím tắt chuyển nhanh sang địa chỉ tuyệt đối trong Excel là gì?', options:['F2','F4','F5','Enter'], answer:1 },
+        { id:'b2', type:'tf', points:2, prompt:'Địa chỉ $F$2 giữ nguyên khi sao chép công thức.', answer:true },
+        { id:'b3', type:'fill', points:2, prompt:'Tại F4 dùng =E4*$F$2, copy xuống F6 thành: [___]', accepted:['=E6*$F$2','=e6*$f$2'] },
+        { id:'b4', type:'table_input', points:2, prompt:'Điền doanh thu công ti (70%):', headers:['Phần mềm','Doanh thu','Công ti (70%)'], rows:[['Trò chơi sáng tạo','5,450,000,000','']], editableCols:[2], expected:{'0_2':['3815000000','3,815,000,000']} },
+        { id:'b5', type:'essay', points:2, prompt:'Thảo luận nhóm: Nêu 1 ví dụ thực tế cần dùng địa chỉ tuyệt đối.' }
+      ]
+    };
+
+    let mode = location.hash === '#teacher' ? 'teacher' : 'student';
+    let ws = SAMPLE_WS;
+    let stuInfo = { cls: PORTAL.student.cls || '', group: '', name: PORTAL.student.name || '', machine: PORTAL.student.machine || '' };
+    let ans = {};
+    let wsList = [];
+    let results = [];
+    let teacherOk = false;
+
+    function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function toast(m,t){const w=document.getElementById('toastW');const d=document.createElement('div');d.className='toast '+(t||'');d.textContent=m;w.appendChild(d);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),250)},3000);}
+    function dl(blob,fn){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},250);}
+
+    function draftKey() { return 'lhs_ws_draft_' + (ws.id || 'default'); }
+    function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify({ stuInfo, ans })); } catch (e) {} }
+    function loadDraft() { try { const d = JSON.parse(localStorage.getItem(draftKey())||'null'); if(d){ stuInfo=Object.assign(stuInfo,d.stuInfo||{}); ans=d.ans||{}; } } catch (e) {} }
+
+    async function initWs() {
+      const sp = new URLSearchParams(location.search);
+      const id = sp.get('id') || '';
+      if (id) {
+        try { const cached = JSON.parse(localStorage.getItem('lhs_ws_cache_'+id)||'null'); if (cached) ws = cached; } catch (e) {}
+        if (PORTAL.gasUrl) {
+          try {
+            const sep = PORTAL.gasUrl.includes('?')?'&':'?';
+            const r = await fetch(PORTAL.gasUrl + sep + 'action=worksheet&id=' + encodeURIComponent(id));
+            const d = await r.json();
+            if (d.ok && d.worksheet) { ws = d.worksheet; localStorage.setItem('lhs_ws_cache_'+id, JSON.stringify(ws)); }
+          } catch (e) {}
+        }
+      }
+      loadDraft();
+      render();
+    }
+
+    function gradeAuto() {
+      let score = 0; let answeredCount = 0; const essays = [];
+      (ws.blocks||[]).forEach(b => {
+        const v = ans[b.id];
+        if (b.type === 'mcq') { if (v !== undefined) answeredCount++; if (Number(v) === Number(b.answer)) score += (+b.points||0); }
+        else if (b.type === 'tf') { if (v !== undefined) answeredCount++; if (Boolean(v) === Boolean(b.answer)) score += (+b.points||0); }
+        else if (b.type === 'fill') { const s = String(v||'').trim().toLowerCase(); if (s) answeredCount++; if ((b.accepted||[]).some(a=>String(a).trim().toLowerCase()===s)) score += (+b.points||0); }
+        else if (b.type === 'table_input') {
+          const map = v || {}; let okCells = 0; const exp = b.expected || {}; const keys = Object.keys(exp);
+          if (Object.keys(map).length) answeredCount++;
+          keys.forEach(k => { const uv = String(map[k]||'').trim().replace(/,/g,''); if ((exp[k]||[]).some(e=>String(e).replace(/,/g,'')===uv)) okCells++; });
+          if (keys.length) score += (+b.points||0) * (okCells / keys.length);
+        } else if (b.type === 'essay') { if (String(v||'').trim()) { answeredCount++; essays.push(b.id+': '+String(v).trim().slice(0,120)); } }
+      });
+      return { score: Math.round(score*10)/10, answeredCount, essaySummary: essays.join(' | ') };
+    }
+
+    async function submitWorksheet() {
+      if (!stuInfo.cls || !stuInfo.name) { toast('Hãy nhập đầy đủ Lớp và Họ tên trước khi nộp!','warn'); return; }
+      const g = gradeAuto();
+      const sub = { worksheetId:ws.id, worksheetTitle:ws.title, grade:ws.grade||'', cls:stuInfo.cls.toUpperCase(), group:stuInfo.group||'', machine:stuInfo.machine||'', name:stuInfo.name, autoScore:g.score, totalPoints:ws.totalPoints||10, answeredCount:g.answeredCount, totalBlocks:(ws.blocks||[]).length, essaySummary:g.essaySummary, answers:ans };
+      const localSubs = JSON.parse(localStorage.getItem('lhs_ws_local_subs')||'[]');
+      localSubs.unshift(Object.assign({}, sub, { submittedAt: new Date().toLocaleString('vi-VN') }));
+      localStorage.setItem('lhs_ws_local_subs', JSON.stringify(localSubs));
+      if (!PORTAL.gasUrl) { toast('Đã lưu bài nộp offline (Chưa cấu hình URL Sheets). Điểm tự động: '+g.score,'warn'); return; }
+      try {
+        const res = await fetch(PORTAL.gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'submit_worksheet', submission:sub }) });
+        const d = await res.json();
+        toast((d.message||'Đã nộp phiếu!')+' • Điểm tự động: '+g.score+'/'+(ws.totalPoints||10), d.ok?'ok':'err');
+      } catch (e) { toast('Mất mạng — bài đã lưu tạm trên máy, báo GV gộp JSON!','warn'); }
+    }
+
+    function exportStudentSubmissionCsv() {
+      const g = gradeAuto();
+      const lines = ['\uFEFFMaPhieu,TieuDe,Lop,Nhom,May,HoTen,DiemTuDong,TongDiem,TuLuan'];
+      lines.push([ws.id,ws.title,stuInfo.cls,stuInfo.group,stuInfo.machine,stuInfo.name,g.score,ws.totalPoints||10,g.essaySummary].map(x=>'"'+String(x||'').replace(/"/g,'""')+'"').join(','));
+      dl(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'}), (ws.id||'Phieu')+'_'+(stuInfo.name||'HS')+'.csv');
+    }
+
+    function renderStudent() {
+      const linkShare = location.origin + location.pathname + '?id=' + encodeURIComponent(ws.id);
+      const blocksHtml = (ws.blocks||[]).map((b,i)=>{
+        let body='';
+        if (b.type==='mcq') body = (b.options||[]).map((o,oi)=>`<button class="opt ${ans[b.id]===oi?'sel':''}" onclick="ans['${b.id}']=${oi};saveDraft();render()"><strong>${String.fromCharCode(65+oi)}.</strong> ${esc(o)}</button>`).join('');
+        else if (b.type==='tf') body = `<div style="display:flex;gap:8px;margin-top:8px"><button class="opt ${ans[b.id]===true?'sel':''}" onclick="ans['${b.id}']=true;saveDraft();render()">Đúng</button><button class="opt ${ans[b.id]===false?'sel':''}" onclick="ans['${b.id}']=false;saveDraft();render()">Sai</button></div>`;
+        else if (b.type==='fill') body = `<input class="input" style="margin-top:8px" value="${esc(ans[b.id]||'')}" placeholder="Nhập đáp án..." oninput="ans['${b.id}']=this.value;saveDraft()">`;
+        else if (b.type==='table_input') {
+          const cur = ans[b.id]||{}; const ed = b.editableCols||[];
+          body = `<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr>${(b.headers||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(b.rows||[]).map((r,ri)=>`<tr>${r.map((cell,ci)=>ed.includes(ci)?`<td><input class="input" value="${esc(cur[ri+'_'+ci]||'')}" oninput="(ans['${b.id}']||(ans['${b.id}']={}))['${ri+'_'+ci}']=this.value;saveDraft()"></td>`:`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        } else body = `<textarea class="textarea" rows="3" style="margin-top:8px" placeholder="${esc(b.placeholder||'Nhập câu trả lời...')}" oninput="ans['${b.id}']=this.value;saveDraft()">${esc(ans[b.id]||'')}</textarea>`;
+        return `<div class="blk"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="badge" style="background:var(--primary-soft);color:var(--primary)">Câu ${i+1} • ${esc(b.type)}</span><strong>${b.points||1} điểm</strong></div><div style="font-weight:650">${esc(b.prompt)}</div>${body}</div>`;
+      }).join('');
+
+      document.getElementById('app').innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div><span class="badge" style="background:var(--primary-soft);color:var(--primary)">${esc(ws.id)} • ${ws.durationMin||15} phút • ${ws.totalPoints||10} điểm</span><h1 style="font-size:22px;margin:6px 0">${esc(ws.title)}</h1><p style="color:var(--muted)">${esc(ws.intro||'')}</p></div>
+            <button class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText('${esc(linkShare)}');toast('Đã sao chép link phiếu!','ok')">🔗 Copy link phiếu</button>
+          </div>
+          <div class="grid-3" style="margin-top:14px">
+            <div><label style="font-size:12px;font-weight:700;color:var(--muted)">Lớp *</label><input class="input" value="${esc(stuInfo.cls)}" placeholder="VD: 8A2" oninput="stuInfo.cls=this.value;saveDraft()"></div>
+            <div><label style="font-size:12px;font-weight:700;color:var(--muted)">Nhóm</label><input class="input" value="${esc(stuInfo.group)}" placeholder="VD: Nhóm 1" oninput="stuInfo.group=this.value;saveDraft()"></div>
+            <div><label style="font-size:12px;font-weight:700;color:var(--muted)">Họ và tên *</label><input class="input" value="${esc(stuInfo.name)}" placeholder="VD: Trần Thị Lan" oninput="stuInfo.name=this.value;saveDraft()"></div>
+          </div>
+        </div>
+        <div class="card">${blocksHtml}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px"><button class="btn btn-outline" onclick="exportStudentSubmissionCsv()">⬇ Tải CSV dự phòng</button><button class="btn btn-ok" onclick="submitWorksheet()">✓ Nộp phiếu học tập</button></div></div>`;
+    }
+
+    async function loadWsList() {
+      if (!PORTAL.gasUrl) return;
+      try { const sep=PORTAL.gasUrl.includes('?')?'&':'?'; const r=await fetch(PORTAL.gasUrl+sep+'action=worksheet'); const d=await r.json(); if(d.ok) wsList=d.worksheets||[]; } catch(e){}
+    }
+    async function publishWsJson() {
+      const raw = document.getElementById('wsJsonIn').value.trim();
+      let parsed; try { parsed = JSON.parse(raw); } catch(e) { toast('JSON không hợp lệ!','err'); return; }
+      ws = parsed; localStorage.setItem('lhs_ws_cache_'+ws.id, JSON.stringify(ws));
+      if (!PORTAL.gasUrl) { toast('Đã nạp phiếu cục bộ (chưa có URL Sheets).','warn'); return; }
+      try {
+        const res = await fetch(PORTAL.gasUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'save_worksheet', pin:PORTAL.pin, worksheet:parsed }) });
+        const d = await res.json();
+        if (d.ok) { toast(d.message||'Đã đăng phiếu!','ok'); await loadWsList(); render(); } else toast(d.error||'Lỗi đăng phiếu','err');
+      } catch(e) { toast('Lỗi mạng khi đăng phiếu!','err'); }
+    }
+    async function loadWsResults() {
+      const id = document.getElementById('selWsRes')?.value || '';
+      if (!PORTAL.gasUrl) {
+        results = JSON.parse(localStorage.getItem('lhs_ws_local_subs')||'[]').map(x=>({MaPhieu:x.worksheetId,Lop:x.cls,Nhom:x.group,HoTen:x.name,DiemTuDong:x.autoScore,TongDiem:x.totalPoints,TuLuanTomTat:x.essaySummary,NopLuc:x.submittedAt}));
+        render(); return;
+      }
+      try {
+        const sep=PORTAL.gasUrl.includes('?')?'&':'?';
+        const r=await fetch(PORTAL.gasUrl+sep+'action=ws_results&pin='+encodeURIComponent(PORTAL.pin)+'&id='+encodeURIComponent(id));
+        const d=await r.json();
+        if (d.ok) { results=d.results||[]; render(); toast('Đã tải '+results.length+' bài nộp!','ok'); } else toast(d.error||'Lỗi','err');
+      } catch(e) { toast('Lỗi mạng!','err'); }
+    }
+    function exportResultsCsv() {
+      const local = JSON.parse(localStorage.getItem('lhs_ws_local_subs')||'[]');
+      const rows = results.length ? results : local.map(x=>({MaPhieu:x.worksheetId,TieuDePhieu:x.worksheetTitle,Khoi:x.grade,Lop:x.cls,Nhom:x.group,SoMay:x.machine,HoTen:x.name,DiemTuDong:x.autoScore,TongDiem:x.totalPoints,TuLuanTomTat:x.essaySummary,NopLuc:x.submittedAt}));
+      if (!rows.length) { toast('Chưa có bài nộp để xuất CSV!','warn'); return; }
+      const hs = Object.keys(rows[0]);
+      const lines = ['\uFEFF'+hs.join(',')].concat(rows.map(r=>hs.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(',')));
+      dl(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'}), 'KetQua_PhieuHocTap_'+(ws.id||'all')+'.csv');
+    }
+
+    function renderTeacher() {
+      if (!teacherOk) {
+        document.getElementById('app').innerHTML=`<div class="card" style="text-align:center;padding:30px"><h3>🔒 Quản lí Phiếu học tập (Giáo viên)</h3><input type="password" class="input" id="wsPin" style="max-width:240px;margin:12px auto;display:block" placeholder="Nhập PIN (mặc định: 1234)"><button class="btn btn-primary" onclick="if(document.getElementById('wsPin').value.trim()===PORTAL.pin){teacherOk=true;loadWsList().then(render);}else toast('Sai PIN','err')">Mở khoá</button></div>`;
+        return;
+      }
+      const shareUrl = location.origin + location.pathname + '?id=' + encodeURIComponent(ws.id);
+      document.getElementById('app').innerHTML = `
+        <div class="card">
+          <div class="card-head"><strong>1. Đăng phiếu học tập từ JSON (Skill chuyen-phieu-hoc-tap-json)</strong><label class="btn btn-outline btn-sm">📂 Tải file .json<input type="file" accept=".json" hidden onchange="const r=new FileReader();r.onload=()=>{document.getElementById('wsJsonIn').value=r.result;};r.readAsText(this.files[0])"></label></div>
+          <textarea class="textarea" id="wsJsonIn" rows="8" placeholder="Dán JSON phiếu học tập vào đây...">${esc(JSON.stringify(ws,null,2))}</textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+            <button class="btn btn-primary btn-sm" onclick="publishWsJson()">☁ Lưu lên Sheets &amp; Tạo link</button>
+            <button class="btn btn-soft btn-sm" onclick="mode='student';render()">👁 Xem thử như HS</button>
+            <span style="font-size:12.5px">Link giao HS: <code>${esc(shareUrl)}</code></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>2. Thu bài &amp; Tải CSV kết quả</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><select class="select" id="selWsRes" style="width:auto">${wsList.map(w=>`<option value="${esc(w.id)}">${esc(w.id)} – ${esc(w.title)}</option>`).join('')||`<option value="${esc(ws.id)}">${esc(ws.id)}</option>`}</select><button class="btn btn-soft btn-sm" onclick="loadWsResults()">🔄 Tải bài nộp</button><button class="btn btn-ok btn-sm" onclick="exportResultsCsv()">⬇ Tải CSV</button></div></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Mã phiếu</th><th>Lớp</th><th>Nhóm</th><th>Họ tên</th><th>Điểm tự động</th><th>Tự luận tóm tắt</th><th>Thời gian nộp</th></tr></thead><tbody>${results.map(r=>`<tr><td>${esc(r.MaPhieu)}</td><td>${esc(r.Lop)}</td><td>${esc(r.Nhom)}</td><td><strong>${esc(r.HoTen)}</strong></td><td><strong>${esc(r.DiemTuDong)}/${esc(r.TongDiem)}</strong></td><td>${esc(r.TuLuanTomTat)}</td><td>${esc(r.NopLuc)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center">Bấm "Tải bài nộp" để xem kết quả.</td></tr>'}</tbody></table></div>
+        </div>`;
+    }
+
+    function render() { if (mode==='teacher') renderTeacher(); else renderStudent(); }
+    initWs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tin học 9 (Mẫu test)</title>
+<style>body{font-family:"Segoe UI",system-ui,sans-serif;background:#f1f5f9;margin:0;padding:20px}.box{max-width:920px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px}.btn{display:inline-flex;padding:7px 12px;border-radius:9px;font-weight:650;font-size:13px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;text-decoration:none;cursor:pointer}.btn-c{background:#0d9488;color:#fff;border-color:#0d9488}.sec{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px;background:#f8fafc}.media img{max-width:100%;border-radius:8px;margin-top:6px}</style></head>
+<body><div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <a class="btn" href="../index.html">← Cổng chung</a><strong>Tin học 9 – Bản mẫu test</strong>
+    <a class="btn btn-c" href="../phieu-hoc-tap.html?grade=9&lesson=1">📄 Phiếu học tập</a>
+  </div>
+  <div class="sec"><strong>1. Mục s1 (test media_map.js)</strong><div id="m_s1" class="media"></div></div>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-c" onclick="done()">✓ Đánh dấu hoàn thành Bài 1</button>
+    <button class="btn" onclick="dlJson()">💾 Tải JSON tiến độ</button>
+    <span id="stLbl" style="font-size:13px;align-self:center"></span>
+  </div>
+</div>
+<script src="../config.js"></script><script src="../media_map.js"></script>
+<script>
+  const SK='lhs_tin09_kntt_v1', GK='tin09';
+  let ST=Object.assign({profile:{name:'HS 9',cls:'9A1',machine:''},completedLessons:[],examHistory:[],errorBook:[],exp:0,streak:1},JSON.parse(localStorage.getItem(SK)||'{}'));
+  const P=JSON.parse(localStorage.getItem((window.LHS_CONFIG&&window.LHS_CONFIG.portalStorageKey)||'lhs_portal_6_12_config_v1')||'{}');
+  if(P.student){ST.profile=Object.assign(ST.profile,P.student);}
+  function save(){localStorage.setItem(SK,JSON.stringify(ST));show();}
+  function done(){if(!ST.completedLessons.includes('1'))ST.completedLessons.push('1');ST.exp=(ST.exp||0)+20;save();}
+  function dlJson(){const b=new Blob([JSON.stringify(ST,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='TienDo_'+GK+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),200);}
+  function show(){document.getElementById('stLbl').textContent='Bài xong: '+ST.completedLessons.length+' • EXP: '+(ST.exp||0);}
+  const mRoot=(window.LHS_MEDIA_MAP&&window.LHS_MEDIA_MAP[GK])||{};
+  const arr=(mRoot['1']&&mRoot['1'].s1)||[];
+  document.getElementById('m_s1').innerHTML = arr.length ? arr.map(x=>x.type==='video'?'<iframe src="'+x.url+'" style="width:100%;height:240px;border:0"></iframe>':'<img src="'+x.src+'" alt=""><div>'+(x.caption||'')+'</div>').join('') : '<small style="color:#64748b">Chưa có ảnh/video cho '+GK+'.1.s1 trong media_map.js</small>';
+  show();
+</script></body></html>
